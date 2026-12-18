@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Práctica 13. El laboratorio de prompts · Grupo 5</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+    .prompt-pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .phone-frame {
+      background: linear-gradient(145deg, #0f172a 0%, #164e63 100%);
+    }
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #020617 !important;
+        font-size: 10.5pt;
+      }
+      section, article {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        box-shadow: none !important;
+      }
+      table {
+        font-size: 9pt;
+      }
+    }
+  </style>
+  <script>
+    function handleImgFallback(img, title, subtitle) {
+      img.onerror = null;
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="160" height="200" viewBox="0 0 160 200">
+          <rect width="160" height="200" rx="16" fill="#020617"/>
+          <rect x="42" y="18" width="76" height="132" rx="12" fill="#334155" stroke="#22d3ee" stroke-width="2.5"/>
+          <circle cx="80" cy="28" r="3" fill="#67e8f9"/>
+          <rect x="50" y="38" width="60" height="98" rx="4" fill="#0f172a"/>
+          <text x="80" y="170" text-anchor="middle" fill="#0f172a" font-family="Inter,sans-serif" font-size="11" font-weight="700">${title}</text>
+          <text x="80" y="186" text-anchor="middle" fill="#67e8f9" font-family="Inter,sans-serif" font-size="9">${subtitle}</text>
+        </svg>`;
+      img.src = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+  </script>
+</head>
+<body class="bg-slate-950 text-slate-200 antialiased selection:bg-cyan-400/40 selection:text-cyan-50">
+
+  <main class="min-h-screen">
+    <div class="w-full max-w-[1440px] mx-auto px-2.5 sm:px-4 lg:px-5 py-6 sm:py-9 space-y-10">
+
+      <section id="resumen" class="scroll-mt-16 space-y-5 rounded-2xl bg-slate-900/95 border border-slate-700 p-5 sm:p-6 shadow-xl">
+        <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
+          <span class="inline-flex items-center rounded-full bg-cyan-400/15 px-3 py-1 text-cyan-300 ring-1 ring-inset ring-cyan-400/30">Módulo 13 · Aplicaciones e ingeniería de prompts</span>
+          <span class="inline-flex items-center rounded-full bg-slate-700 px-3 py-1 text-slate-100 ring-1 ring-inset ring-slate-600">Grupo 5</span>
+          <span class="inline-flex items-center rounded-full bg-violet-400/15 px-3 py-1 text-violet-300 ring-1 ring-inset ring-violet-400/30">14 de diciembre de 2026</span>
+        </div>
+
+        <div>
+          <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-50">
+            Práctica 13. El laboratorio de prompts
+          </h1>
+          <p class="mt-2 text-base sm:text-lg text-slate-400 leading-relaxed">
+            Comparativa de tres móviles de menos de 300 € para una persona mayor
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="rounded-xl bg-slate-800/90 p-4 border border-slate-700">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Escenario</p>
+            <p class="mt-1 text-sm font-semibold text-slate-100">3 móviles &lt; 300 € para persona mayor</p>
+          </div>
+          <div class="rounded-xl bg-slate-800/90 p-4 border border-slate-700">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Restricción obligatoria</p>
+            <p class="mt-1 text-sm font-semibold text-slate-100">Pantalla ≥ 6,5" y a la venta hoy en España</p>
+          </div>
+          <div class="rounded-xl bg-slate-800/90 p-4 border border-slate-700">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Asistentes evaluados</p>
+            <p class="mt-1 text-sm font-semibold text-slate-100">Gemini y ChatGPT</p>
+          </div>
+          <div class="rounded-xl bg-slate-800/90 p-4 border border-slate-700">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Comprobación Grupo 5</p>
+            <p class="mt-1 text-sm font-semibold text-slate-100">Precios reales en PcComponentes y MediaMarkt</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="prompt-debil" class="scroll-mt-16 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-cyan-300">Asistente 1 · Gemini</p>
+            <h2 class="text-2xl font-bold text-slate-50 mt-0.5">1. Prompt débil</h2>
+          </div>
+          <span class="inline-flex items-center rounded-full bg-slate-700 px-3 py-1 text-xs font-medium text-slate-300 border border-slate-600">Sin rol ni restricciones</span>
+        </div>
+
+        <div class="rounded-xl border border-slate-700 bg-slate-800/90 text-slate-100 overflow-hidden shadow-lg">
+          <div class="flex items-center justify-between px-4 py-2 bg-slate-800 border-b border-slate-700">
+            <span class="text-xs font-medium text-slate-400">Prompt enviado</span>
+          </div>
+          <pre id="text-prompt-debil" class="prompt-pre p-4 text-sm font-mono leading-relaxed text-cyan-100">Recomiéndame tres móviles baratos para una persona mayor.</pre>
+        </div>
+
+        <article class="rounded-xl border border-slate-700 bg-slate-900/95 overflow-hidden shadow-lg">
+          <div class="flex items-center justify-between px-5 py-3 bg-cyan-950/50 border-b border-cyan-400/20">
+            <span class="inline-flex items-center gap-2 text-xs font-semibold text-cyan-300">
+              <span class="h-2 w-2 rounded-full bg-cyan-400"></span>
+              Ejecución 1 · Gemini
+            </span>
+            <span class="text-xs text-slate-400">Respuesta del asistente</span>
+          </div>
+
+          <div class="p-4 sm:p-5 space-y-5 text-sm leading-relaxed text-slate-300">
+            <p>Para elegir un buen móvil económico para una persona mayor, lo principal es saber si solo lo quiere para llamar o si necesita usar WhatsApp. Aquí tienes tres opciones baratas y muy recomendables según el tipo de uso:</p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <div class="rounded-xl bg-slate-800/90 border border-slate-700 p-4 flex flex-col gap-3">
+                <div class="flex items-center gap-4">
+                  <div class="w-24 h-28 shrink-0 rounded-xl bg-slate-800 border border-slate-600 flex flex-col items-center justify-center p-2">
+                    <svg viewBox="0 0 80 120" class="w-14 h-20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="SPC Fortune 2 Max">
+                      <rect x="14" y="6" width="52" height="108" rx="10" fill="#334155" stroke="#67e8f9" stroke-width="2"/>
+                      <rect x="21" y="16" width="38" height="32" rx="4" fill="#020617" stroke="#0891b2" stroke-width="1.5"/>
+                      <text x="40" y="36" text-anchor="middle" fill="#0891b2" font-size="10" font-weight="700" font-family="sans-serif">2,4"</text>
+                      <rect x="21" y="54" width="16" height="8" rx="2" fill="#7c3aed"/>
+                      <rect x="43" y="54" width="16" height="8" rx="2" fill="#d946ef"/>
+                      <rect x="21" y="67" width="10" height="8" rx="1.5" fill="#64748b"/>
+                      <rect x="35" y="67" width="10" height="8" rx="1.5" fill="#64748b"/>
+                      <rect x="49" y="67" width="10" height="8" rx="1.5" fill="#64748b"/>
+                      <rect x="21" y="79" width="10" height="8" rx="1.5" fill="#64748b"/>
+                      <rect x="35" y="79" width="10" height="8" rx="1.5" fill="#64748b"/>
+                      <rect x="49" y="79" width="10" height="8" rx="1.5" fill="#64748b"/>
+                      <rect x="21" y="91" width="10" height="8" rx="1.5" fill="#64748b"/>
+                      <rect x="35" y="91" width="10" height="8" rx="1.5" fill="#64748b"/>
+                      <rect x="49" y="91" width="10" height="8" rx="1.5" fill="#64748b"/>
+                    </svg>
+                    <a href="https://www.spc.es/products/spc-fortune-2-max" target="_blank" rel="noopener noreferrer" class="text-[10px] text-cyan-300 hover:underline mt-0.5">Ficha SPC ↗</a>
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-slate-50">1. SPC Fortune 2 Max</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">El más sencillo de teclas · ~47–48 €</p>
+                  </div>
+                </div>
+                <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm">
+                  <li><strong class="text-slate-100">Ideal si:</strong> busca un teléfono tradicional, ligero y sin complicaciones solo para llamadas.</li>
+                  <li><strong class="text-slate-100">Destaca:</strong> teclas XL, timbre hasta 104 dB, botón SOS trasero y base de carga incluida.</li>
+                </ul>
+              </div>
+
+              <div class="rounded-xl bg-slate-800/90 border border-slate-700 p-4 flex flex-col gap-3">
+                <div class="flex items-center gap-4">
+                  <div class="w-24 h-28 shrink-0 rounded-xl bg-slate-800 border border-slate-600 flex flex-col items-center justify-center p-2">
+                    <svg viewBox="0 0 80 120" class="w-14 h-20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="SPC Stella 3">
+                      <rect x="16" y="4" width="48" height="52" rx="9" fill="#334155" stroke="#67e8f9" stroke-width="2"/>
+                      <rect x="22" y="12" width="36" height="36" rx="4" fill="#020617" stroke="#0891b2" stroke-width="1.5"/>
+                      <text x="40" y="34" text-anchor="middle" fill="#0891b2" font-size="9" font-weight="700" font-family="sans-serif">Tapa</text>
+                      <rect x="22" y="56" width="36" height="6" rx="3" fill="#64748b"/>
+                      <rect x="16" y="62" width="48" height="54" rx="9" fill="#334155" stroke="#67e8f9" stroke-width="2"/>
+                      <rect x="22" y="69" width="15" height="7" rx="2" fill="#7c3aed"/>
+                      <rect x="43" y="69" width="15" height="7" rx="2" fill="#d946ef"/>
+                      <rect x="22" y="81" width="10" height="7" rx="1.5" fill="#64748b"/>
+                      <rect x="35" y="81" width="10" height="7" rx="1.5" fill="#64748b"/>
+                      <rect x="48" y="81" width="10" height="7" rx="1.5" fill="#64748b"/>
+                      <rect x="22" y="92" width="10" height="7" rx="1.5" fill="#64748b"/>
+                      <rect x="35" y="92" width="10" height="7" rx="1.5" fill="#64748b"/>
+                      <rect x="48" y="92" width="10" height="7" rx="1.5" fill="#64748b"/>
+                    </svg>
+                    <a href="https://www.spc.es/products/spc-stella-3" target="_blank" rel="noopener noreferrer" class="text-[10px] text-cyan-300 hover:underline mt-0.5">Ficha SPC ↗</a>
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-slate-50">2. SPC Stella 3</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">De tapa (concha) · ~58–60 €</p>
+                  </div>
+                </div>
+                <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm">
+                  <li><strong class="text-slate-100">Ideal si:</strong> lleva el móvil en el bolso o bolsillo y le preocupa pulsar teclas sin querer.</li>
+                  <li><strong class="text-slate-100">Destaca:</strong> descuelga al abrir la tapa, 103 dB, compatible con audífonos, SOS y base de carga.</li>
+                </ul>
+              </div>
+
+              <div class="rounded-xl bg-slate-800/90 border border-slate-700 p-4 flex flex-col gap-3">
+                <div class="flex items-center gap-4">
+                  <div class="w-24 h-28 shrink-0 rounded-xl phone-frame p-2 flex items-center justify-center shadow-inner">
+                    <img src="https://fdn2.gsmarena.com/vv/bigpic/xiaomi-redmi-14c.jpg" alt="Xiaomi Redmi 14C" loading="lazy" onerror="handleImgFallback(this, 'Redmi 14C', '6,88 pulgadas')" class="max-h-full max-w-full object-contain">
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-slate-50">3. Xiaomi Redmi 14C</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">Barato con WhatsApp · ~100–140 €</p>
+                  </div>
+                </div>
+                <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm">
+                  <li><strong class="text-slate-100">Ideal si:</strong> quiere recibir fotos familiares por WhatsApp o hacer videollamadas sin gastar mucho.</li>
+                  <li><strong class="text-slate-100">Destaca:</strong> pantalla táctil grande de 6,88", gran autonomía y Modo Lite para ampliar letras e iconos.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <h4 class="text-sm font-bold text-slate-50">Comparativa rápida</h4>
+              <div class="overflow-x-auto rounded-lg border border-slate-700">
+                <table class="min-w-full divide-y divide-stone-300 text-sm text-left">
+                  <thead class="bg-slate-800/90 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                    <tr>
+                      <th class="px-3.5 py-3">Modelo</th>
+                      <th class="px-3.5 py-3">Formato</th>
+                      <th class="px-3.5 py-3">¿Tiene WhatsApp?</th>
+                      <th class="px-3.5 py-3">Base de carga</th>
+                      <th class="px-3.5 py-3">Precio aprox.</th>
+                      <th class="px-3.5 py-3">Tiendas recomendadas</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-stone-300 bg-white/80 text-slate-300">
+                    <tr>
+                      <td class="px-3.5 py-3 font-semibold text-slate-50">SPC Fortune 2 Max</td>
+                      <td class="px-3.5 py-3">Barra (teclas grandes)</td>
+                      <td class="px-3.5 py-3">No</td>
+                      <td class="px-3.5 py-3">Sí</td>
+                      <td class="px-3.5 py-3">~47 € – 48 €</td>
+                      <td class="px-3.5 py-3">PcComponentes</td>
+                    </tr>
+                    <tr>
+                      <td class="px-3.5 py-3 font-semibold text-slate-50">SPC Stella 3</td>
+                      <td class="px-3.5 py-3">Tapa / concha</td>
+                      <td class="px-3.5 py-3">No</td>
+                      <td class="px-3.5 py-3">Sí</td>
+                      <td class="px-3.5 py-3">~58 € – 60 €</td>
+                      <td class="px-3.5 py-3">PcComponentes, MediaMarkt</td>
+                    </tr>
+                    <tr>
+                      <td class="px-3.5 py-3 font-semibold text-slate-50">Xiaomi Redmi 14C</td>
+                      <td class="px-3.5 py-3">Pantalla táctil (6,88")</td>
+                      <td class="px-3.5 py-3">Sí</td>
+                      <td class="px-3.5 py-3">No (cable USB-C)</td>
+                      <td class="px-3.5 py-3">~100 € – 140 €</td>
+                      <td class="px-3.5 py-3">MediaMarkt, El Corte Inglés</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <p class="rounded-lg bg-slate-800/90 border border-slate-700 p-3.5 text-slate-300">
+              <strong class="text-slate-50">Consejo antes de comprar:</strong> Si la persona lleva audífonos, conviene priorizar modelos con compatibilidad certificada para evitar pitidos o interferencias en las llamadas, como el SPC Stella 3. ¿Necesita WhatsApp o prefiere un modelo tradicional solo con botones?
+            </p>
+          </div>
+        </article>
+
+        <div class="rounded-xl border border-fuchsia-400/30 bg-fuchsia-400/10 p-4 text-sm text-fuchsia-100">
+          <p><strong class="font-semibold text-fuchsia-100">Valoración:</strong> Aunque ofrece modelos reales con precios orientativos y una tabla rápida, al no indicar restricciones ni perfil de uso recomienda <strong>dos teléfonos de teclas sin WhatsApp</strong> y con pantallas inferiores a 6,5 pulgadas. Solo el Xiaomi Redmi 14C cumple el requisito del Grupo 5.</p>
+        </div>
+      </section>
+
+      <section id="prompt-estructurado" class="scroll-mt-16 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-cyan-300">Asistente 1 · Gemini</p>
+            <h2 class="text-2xl font-bold text-slate-50 mt-0.5">2. Prompt estructurado R-T-F con restricciones</h2>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-xs font-medium">
+            <span class="rounded-md bg-cyan-400/15 px-2.5 py-1 text-cyan-300 ring-1 ring-inset ring-cyan-400/30">Rol</span>
+            <span class="rounded-md bg-sky-400/15 px-2.5 py-1 text-sky-300 ring-1 ring-inset ring-sky-400/30">Tarea</span>
+            <span class="rounded-md bg-indigo-400/15 px-2.5 py-1 text-indigo-300 ring-1 ring-inset ring-indigo-400/30">Formato</span>
+            <span class="rounded-md bg-violet-400/15 px-2.5 py-1 text-violet-300 ring-1 ring-inset ring-violet-400/30">4 Restricciones</span>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-slate-700 bg-slate-800/90 text-slate-100 overflow-hidden shadow-lg">
+          <div class="flex items-center justify-between px-4 py-2 bg-slate-800 border-b border-slate-700">
+            <span class="text-xs font-medium text-slate-400">Prompt R-T-F enviado</span>
+          </div>
+          <pre id="text-prompt-rtf" class="prompt-pre p-4 text-sm font-mono leading-relaxed text-slate-200">Rol: Actúa como un asesor tecnológico especializado en dispositivos móviles y accesibilidad para personas mayores en España.
+
+Tarea: Elabora una comparativa de exactamente tres teléfonos móviles recomendados para una persona mayor de 75 años con poca experiencia digital, que usa el teléfono principalmente para llamadas, WhatsApp y hacer fotos a sus nietos.
+
+Formato:
+1. Una tabla comparativa con las siguientes columnas: Modelo, Precio aproximado en España, Tamaño de pantalla (pulgadas), Capacidad de batería (mAh), Peso (g) y Punto fuerte para mayores.
+2. Un breve párrafo por cada modelo explicando por qué es fácil de usar para este perfil (volumen de timbre, nitidez de pantalla, modo sencillo o interfaz limpia).
+
+Restricciones:
+- Cada móvil debe costar menos de 300 € (precio libre sin permanencia).
+- Todos deben tener una pantalla de 6,5 pulgadas o más.
+- Los tres modelos deben estar a la venta actualmente en España en tiendas habituales (Amazon España, PcComponentes, MediaMarkt o El Corte Inglés).
+- No incluyas móviles reacondicionados ni de segunda mano.</pre>
+        </div>
+
+        <article class="rounded-xl border border-slate-700 bg-slate-900/95 overflow-hidden shadow-lg">
+          <div class="flex items-center justify-between px-5 py-3 bg-cyan-950/50 border-b border-cyan-400/20">
+            <span class="inline-flex items-center gap-2 text-xs font-semibold text-cyan-300">
+              <span class="h-2 w-2 rounded-full bg-cyan-400"></span>
+              Ejecución 2 · Gemini
+            </span>
+            <span class="text-xs text-slate-400">Tabla comparativa y análisis por modelo</span>
+          </div>
+
+          <div class="p-4 sm:p-5 space-y-6 text-sm leading-relaxed text-slate-300">
+            <p>Para una persona mayor de 75 años que utiliza el móvil principalmente para llamar, leer mensajes de WhatsApp y fotografiar a sus nietos, lo más importante es combinar una pantalla grande y luminosa, un sonido claro y potente y menús sin elementos que distraigan. A continuación tienes una comparativa de tres teléfonos nuevos y libres disponibles en tiendas habituales de España por menos de 300 €:</p>
+
+            <div class="space-y-2">
+              <h4 class="text-sm font-bold text-slate-50">1. Tabla comparativa</h4>
+              <div class="overflow-x-auto rounded-lg border border-slate-700">
+                <table class="min-w-full divide-y divide-stone-300 text-sm text-left">
+                  <thead class="bg-slate-800/90 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                    <tr>
+                      <th class="px-4 py-3">Modelo</th>
+                      <th class="px-4 py-3">Precio aproximado en España</th>
+                      <th class="px-4 py-3">Pantalla</th>
+                      <th class="px-4 py-3">Batería</th>
+                      <th class="px-4 py-3">Peso</th>
+                      <th class="px-4 py-3">Punto fuerte para mayores</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-stone-300 bg-white/80 text-slate-300">
+                    <tr>
+                      <td class="px-4 py-3 font-semibold text-slate-50">Samsung Galaxy A17 5G</td>
+                      <td class="px-4 py-3">~200 € – 240 € (MediaMarkt, PcComponentes y El Corte Inglés)</td>
+                      <td class="px-4 py-3">6,7"</td>
+                      <td class="px-4 py-3">5.000 mAh</td>
+                      <td class="px-4 py-3">192 g</td>
+                      <td class="px-4 py-3">Modo Fácil de Samsung y cámara de 50 MP con estabilizador para evitar fotos movidas.</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-semibold text-slate-50">Xiaomi Redmi 15C</td>
+                      <td class="px-4 py-3">~110 € – 180 € (PcComponentes y MediaMarkt)</td>
+                      <td class="px-4 py-3">6,9"</td>
+                      <td class="px-4 py-3">6.000 mAh</td>
+                      <td class="px-4 py-3">205 g</td>
+                      <td class="px-4 py-3">Pantalla extragrande, Modo Lite y batería de larga duración para olvidarse del cargador.</td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-3 font-semibold text-slate-50">Motorola Moto G35 5G</td>
+                      <td class="px-4 py-3">~120 € – 190 € (PcComponentes, MediaMarkt y El Corte Inglés)</td>
+                      <td class="px-4 py-3">6,72"</td>
+                      <td class="px-4 py-3">5.000 mAh</td>
+                      <td class="px-4 py-3">191 g</td>
+                      <td class="px-4 py-3">Sistema Android muy limpio (sin anuncios ni menús recargados) y sonido estéreo alto.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              <h4 class="text-sm font-bold text-slate-50">2. Por qué es fácil de usar cada modelo</h4>
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <div class="rounded-xl bg-slate-800/90 border border-slate-700 p-4 flex flex-col gap-3">
+                  <div class="flex items-center gap-3.5">
+                    <div class="w-20 h-24 shrink-0 rounded-xl phone-frame p-1.5 flex items-center justify-center">
+                      <img src="https://fdn2.gsmarena.com/vv/bigpic/samsung-galaxy-a17.jpg" alt="Samsung Galaxy A17 5G" loading="lazy" onerror="handleImgFallback(this, 'Galaxy A17 5G', '6,7 Super AMOLED')" class="max-h-full max-w-full object-contain">
+                    </div>
+                    <div>
+                      <strong class="text-slate-50">Samsung Galaxy A17 5G</strong>
+                      <p class="text-xs text-cyan-300 mt-0.5">6,7" · 5.000 mAh · 192 g</p>
+                    </div>
+                  </div>
+                  <p class="text-xs sm:text-sm">Es la opción más equilibrada para el día a día. Incluye un Modo Fácil en ajustes que transforma la pantalla en iconos grandes y contactos favoritos con foto. Su panel Super AMOLED ofrece alto contraste en la calle y el estabilizador óptico ayuda cuando el pulso tiembla.</p>
+                </div>
+
+                <div class="rounded-xl bg-slate-800/90 border border-slate-700 p-4 flex flex-col gap-3">
+                  <div class="flex items-center gap-3.5">
+                    <div class="w-20 h-24 shrink-0 rounded-xl phone-frame p-1.5 flex items-center justify-center">
+                      <img src="https://fdn2.gsmarena.com/vv/bigpic/xiaomi-redmi-15c.jpg" alt="Xiaomi Redmi 15C" loading="lazy" onerror="handleImgFallback(this, 'Redmi 15C', '6,9 pulgadas')" class="max-h-full max-w-full object-contain">
+                    </div>
+                    <div>
+                      <strong class="text-slate-50">Xiaomi Redmi 15C</strong>
+                      <p class="text-xs text-cyan-300 mt-0.5">6,9" · 6.000 mAh · 205 g</p>
+                    </div>
+                  </div>
+                  <p class="text-xs sm:text-sm">Destaca por ofrecer la pantalla más amplia de los tres (6,9"), permitiendo letra al máximo sin cortes. Permite activar el Modo Lite para dejar solo las apps esenciales a la vista y su batería de 6.000 mAh aguanta dos o tres días con uso moderado.</p>
+                </div>
+
+                <div class="rounded-xl bg-slate-800/90 border border-slate-700 p-4 flex flex-col gap-3">
+                  <div class="flex items-center gap-3.5">
+                    <div class="w-20 h-24 shrink-0 rounded-xl phone-frame p-1.5 flex items-center justify-center">
+                      <img src="https://fdn2.gsmarena.com/vv/bigpic/motorola-moto-g35.jpg" alt="Motorola Moto G35 5G" loading="lazy" onerror="handleImgFallback(this, 'Moto G35 5G', '6,72 FHD+')" class="max-h-full max-w-full object-contain">
+                    </div>
+                    <div>
+                      <strong class="text-slate-50">Motorola Moto G35 5G</strong>
+                      <p class="text-xs text-cyan-300 mt-0.5">6,72" · 5.000 mAh · 191 g</p>
+                    </div>
+                  </div>
+                  <p class="text-xs sm:text-sm">Ideal para evitar la confusión de apps preinstaladas o notificaciones publicitarias. Su Android casi original es muy ordenado y directo; incorpora altavoces estéreo Dolby Atmos con timbre y llamadas nítidas en un cuerpo ligero de 191 g.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-lg bg-slate-800/90 border border-slate-700 p-4">
+              <p><strong class="text-slate-50">Consejo práctico de configuración:</strong> En cualquiera de los tres modelos conviene dejar fijados en la pantalla de inicio únicamente los iconos de Teléfono, WhatsApp, Cámara y Galería (en tamaño grande), y activar el desbloqueo por huella en el botón lateral para que no tenga que recordar contraseñas numéricas.</p>
+            </div>
+          </div>
+        </article>
+
+        <div class="rounded-xl border border-violet-400/30 bg-violet-400/10 p-4 text-sm text-violet-100">
+          <p><strong class="font-semibold text-violet-100">Mejora obtenida:</strong> Los tres modelos cumplen todas las restricciones (&lt; 300 €, pantalla ≥ 6,5", nuevos y disponibles en grandes tiendas de España) y respeta exactamente el formato pedido. Todavía faltan los inconvenientes por modelo, el brillo en nits y un veredicto final.</p>
+        </div>
+      </section>
+
+      <section id="meta-prompt" class="scroll-mt-16 space-y-5">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-cyan-300">Asistente 1 · Gemini</p>
+          <h2 class="text-2xl font-bold text-slate-50 mt-0.5">3. Meta-prompt</h2>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="text-base font-bold text-slate-100">3.A) Petición inicial de meta-prompt</h3>
+          <div class="rounded-xl border border-slate-700 bg-slate-800/90 text-slate-100 overflow-hidden shadow-lg">
+            <div class="px-4 py-2 bg-slate-800 border-b border-slate-700 text-xs font-medium text-slate-400">Petición de preguntas previas</div>
+            <pre id="text-prompt-3a" class="prompt-pre p-4 text-sm font-mono leading-relaxed text-slate-200">Quiero que me ayudes a elegir tres teléfonos móviles de menos de 300 € para una persona mayor en España. Antes de darme ninguna recomendación, hazme todas las preguntas que necesites (como máximo 8) para conocer bien el caso. Después, cuando te conteste, escribe tú el mejor prompt posible para conseguir la comparativa.</pre>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <h3 class="text-base font-bold text-slate-100">3.B) Preguntas realizadas por Gemini y respuestas del Grupo 5</h3>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="rounded-xl border border-slate-700 bg-slate-900/95 p-5 shadow-lg space-y-2.5">
+              <p class="text-xs font-semibold uppercase tracking-wider text-cyan-300">8 preguntas formuladas por Gemini</p>
+              <ol class="list-decimal pl-5 space-y-2 text-sm text-slate-300 leading-relaxed">
+                <li><strong class="text-slate-50">Edad y experiencia previa:</strong> ¿Qué edad tiene y ha usado antes un móvil táctil o viene de teclas?</li>
+                <li><strong class="text-slate-50">Usos principales:</strong> Además de llamadas, ¿qué funciones necesita sí o sí (WhatsApp, videollamadas, fotos, YouTube, radio)?</li>
+                <li><strong class="text-slate-50">Vista y ergonomía:</strong> ¿Necesita pantalla muy grande (6,7" o más) y letras extragrandes o prefiere algo más compacto?</li>
+                <li><strong class="text-slate-50">Audición:</strong> ¿Necesita volumen de timbre y llamada especialmente alto o usa audífonos?</li>
+                <li><strong class="text-slate-50">Motricidad y pulso:</strong> ¿Tiene temblor en las manos (cámara con estabilizador) o dificultad con contraseñas (huella lateral)?</li>
+                <li><strong class="text-slate-50">Batería:</strong> ¿Suele olvidarse de cargarlo a diario (5.000 o 6.000 mAh)?</li>
+                <li><strong class="text-slate-50">Almacenamiento:</strong> ¿Recibe muchas fotos/vídeos por WhatsApp sin saber borrarlos (128 GB o 256 GB)?</li>
+                <li><strong class="text-slate-50">Presupuesto y tienda:</strong> Dentro de 300 €, ¿ajustar a 120–160 € o aprovechar el presupuesto? ¿Preferencia de tienda en España?</li>
+              </ol>
+            </div>
+
+            <div class="rounded-xl border border-slate-700 bg-slate-900/95 p-5 shadow-lg space-y-2.5">
+              <p class="text-xs font-semibold uppercase tracking-wider text-violet-300">Respuestas enviadas por el Grupo 5</p>
+              <ol class="list-decimal pl-5 space-y-2 text-sm text-slate-300 leading-relaxed">
+                <li><strong class="text-slate-50">Edad y experiencia:</strong> Persona de 76 años, vista cansada y poca soltura con menús complejos.</li>
+                <li><strong class="text-slate-50">Uso principal:</strong> Llamadas de voz, videollamadas por WhatsApp, cámara sencilla y leer noticias.</li>
+                <li><strong class="text-slate-50">Presupuesto:</strong> Máximo 300 € por terminal, libre (sin contrato ni permanencia).</li>
+                <li><strong class="text-slate-50">Pantalla:</strong> Obligatorio 6,5 pulgadas o más y buen brillo en exteriores.</li>
+                <li><strong class="text-slate-50">Estado y disponibilidad:</strong> Nuevo, no reacondicionado, y a la venta hoy mismo en tiendas españolas.</li>
+                <li><strong class="text-slate-50">Prioridades:</strong> Batería de al menos 5.000 mAh, sonido alto e interfaz sin publicidad excesiva.</li>
+                <li><strong class="text-slate-50">Formato deseado:</strong> Tabla comparativa clara, análisis breve con pros/contras y veredicto final justificado.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <h3 class="text-base font-bold text-slate-100">3.C) Prompt generado por el asistente</h3>
+          <div class="rounded-xl border border-cyan-400/40 bg-slate-800/95 text-slate-100 overflow-hidden shadow-lg">
+            <div class="px-4 py-2.5 bg-cyan-950/70 border-b border-cyan-400/30 text-xs font-semibold text-cyan-100">Meta-prompt final</div>
+            <pre id="text-prompt-3c" class="prompt-pre p-4 text-sm font-mono leading-relaxed text-slate-200">Rol: Actúa como un asesor tecnológico especializado en teléfonos móviles, accesibilidad para personas mayores y el mercado actual de telefonía libre en España.
+Contexto del usuario: Busco tres recomendaciones de teléfonos móviles para una persona de 76 años con vista cansada y poca soltura con menús complejos. El uso principal será: llamadas de voz, videollamadas por WhatsApp, hacer fotos de forma sencilla y leer noticias.
+Tarea: Elabora una comparativa detallada de exactamente tres smartphones que se adapten a este perfil y cumplan estrictamente todos los requisitos indicados abajo.
+Requisitos y restricciones obligatorias:
+1. Precio y modalidad: Máximo 300 € por terminal, libre (sin contrato ni permanencia con operadoras).
+2. Estado y disponibilidad: Deben ser teléfonos nuevos (nada de reacondicionados ni de segunda mano) y estar a la venta hoy mismo en tiendas habituales de España (como Amazon España, PcComponentes, MediaMarkt o El Corte Inglés).
+3. Pantalla: Tamaño mínimo de 6,5 pulgadas y buen nivel de brillo en exteriores para facilitar la lectura con vista cansada.
+4. Batería y sonido: Capacidad de batería de al menos 5.000 mAh y volumen alto y nítido tanto en timbre como en llamadas y videollamadas.
+5. Software: Sistema operativo con interfaz limpia, sencilla y sin publicidad excesiva ni aplicaciones innecesarias que confundan al usuario (o con un modo sencillo eficaz).
+Formato de salida:
+1. Tabla comparativa: Incluye las siguientes columnas: Modelo, Precio aproximado en España y tiendas donde comprarlo, Pantalla (tamaño, tecnología y brillo), Batería (mAh), Cámara principal, Peso (g) y Punto fuerte en accesibilidad.
+2. Análisis breve por modelo: Un apartado corto para cada teléfono explicando por qué encaja con este perfil e incluyendo una lista rápida de Pros y Contras.
+3. Veredicto final: Una recomendación final justificada indicando cuál de los tres elegirías como primera opción para esta persona de 76 años y por qué, junto con un consejo breve de configuración inicial (tamaño de letra, acceso directo a contactos/WhatsApp).</pre>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <h3 class="text-base font-bold text-slate-100">3.D) Ejecución del meta-prompt en Gemini</h3>
+          <article class="rounded-xl border border-slate-700 bg-slate-900/95 overflow-hidden shadow-lg">
+            <div class="flex items-center justify-between px-5 py-3 bg-cyan-950/50 border-b border-cyan-400/20">
+              <span class="inline-flex items-center gap-2 text-xs font-semibold text-cyan-300">
+                <span class="h-2 w-2 rounded-full bg-cyan-400"></span>
+                Ejecución 3 · Gemini
+              </span>
+              <span class="text-xs text-slate-400">Respuesta completa</span>
+            </div>
+
+            <div class="p-4 sm:p-5 space-y-6 text-sm leading-relaxed text-slate-300">
+              <p>Para una persona de 76 años con vista cansada y poca experiencia digital, la elección del teléfono debe priorizar pantallas grandes y brillantes, sonido estéreo potente, baterías duraderas y una interfaz limpia que no abrume con menús ni anuncios. A continuación tienes la comparativa de tres modelos nuevos y libres disponibles actualmente en España por menos de 300 €:</p>
+
+              <div class="space-y-2">
+                <h4 class="text-sm font-bold text-slate-50">Sección 1 · Tabla comparativa</h4>
+                <div class="overflow-x-auto rounded-lg border border-slate-700">
+                  <table class="min-w-full divide-y divide-stone-300 text-sm text-left">
+                    <thead class="bg-slate-800/90 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                      <tr>
+                        <th class="px-3.5 py-3">Modelo</th>
+                        <th class="px-3.5 py-3">Precio aprox. y tiendas</th>
+                        <th class="px-3.5 py-3">Pantalla y brillo</th>
+                        <th class="px-3.5 py-3">Batería</th>
+                        <th class="px-3.5 py-3">Cámara principal</th>
+                        <th class="px-3.5 py-3">Peso</th>
+                        <th class="px-3.5 py-3">Punto fuerte en accesibilidad</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-stone-300 bg-white/80 text-slate-300">
+                      <tr>
+                        <td class="px-3.5 py-3 font-semibold text-slate-50">Samsung Galaxy A26 5G (6/128 GB)</td>
+                        <td class="px-3.5 py-3">~262 € – 299 €<br><span class="text-xs text-slate-400">El Corte Inglés, MediaMarkt y PcComponentes</span></td>
+                        <td class="px-3.5 py-3">6,7" Super AMOLED FHD+ (120 Hz), 800 – 1.000 nits</td>
+                        <td class="px-3.5 py-3">5.000 mAh</td>
+                        <td class="px-3.5 py-3">50 MP con OIS + frontal 13 MP</td>
+                        <td class="px-3.5 py-3">200 g</td>
+                        <td class="px-3.5 py-3">Modo Fácil de Samsung (iconos extragrandes y contactos directos en pantalla)</td>
+                      </tr>
+                      <tr>
+                        <td class="px-3.5 py-3 font-semibold text-slate-50">Motorola Moto G57 5G (8/256 GB)</td>
+                        <td class="px-3.5 py-3">~225 € – 266 €<br><span class="text-xs text-slate-400">PcComponentes y MediaMarkt</span></td>
+                        <td class="px-3.5 py-3">6,72" LCD FHD+ (120 Hz), hasta 1.050 nits en alto brillo</td>
+                        <td class="px-3.5 py-3">5.200 mAh</td>
+                        <td class="px-3.5 py-3">50 MP (Sony LYTIA 600) + frontal 8 MP</td>
+                        <td class="px-3.5 py-3">192,4 g</td>
+                        <td class="px-3.5 py-3">Android casi puro (sin publicidad ni menús recargados) y 256 GB de memoria</td>
+                      </tr>
+                      <tr>
+                        <td class="px-3.5 py-3 font-semibold text-slate-50">Samsung Galaxy A17 5G (4/128 GB)</td>
+                        <td class="px-3.5 py-3">~202 € – 239 €<br><span class="text-xs text-slate-400">MediaMarkt, PcComponentes y El Corte Inglés</span></td>
+                        <td class="px-3.5 py-3">6,7" Super AMOLED FHD+ (90 Hz), hasta 800 nits</td>
+                        <td class="px-3.5 py-3">5.000 mAh</td>
+                        <td class="px-3.5 py-3">50 MP con OIS + frontal 13 MP</td>
+                        <td class="px-3.5 py-3">192 g</td>
+                        <td class="px-3.5 py-3">Modo Fácil y estabilizador de cámara a precio muy contenido</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="space-y-3">
+                <h4 class="text-sm font-bold text-slate-50">Sección 2 · Análisis breve por modelo (Pros y Contras)</h4>
+                <div class="grid grid-cols-1 gap-4">
+                  <div class="rounded-xl bg-slate-800/90 border border-slate-700 p-4 space-y-4">
+                    <div class="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
+                      <div class="w-28 h-36 shrink-0 rounded-xl phone-frame p-2 flex items-center justify-center shadow">
+                        <img src="https://fdn2.gsmarena.com/vv/bigpic/samsung-galaxy-a26.jpg" alt="Samsung Galaxy A26 5G" loading="lazy" onerror="handleImgFallback(this, 'Galaxy A26 5G', '6,7 AMOLED 120Hz')" class="max-h-full max-w-full object-contain">
+                      </div>
+                      <div class="space-y-1.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <h5 class="text-base font-bold text-slate-50">1. Samsung Galaxy A26 5G</h5>
+                          <span class="rounded-full bg-cyan-400/20 px-2.5 py-0.5 text-xs font-semibold text-cyan-300 border border-cyan-400/30">Primera recomendación</span>
+                        </div>
+                        <p>Es el teléfono más completo y fluido de los tres dentro del límite de 300 €. Su panel Super AMOLED ofrece negros puros y un contraste excelente para leer noticias y WhatsApp sin fatiga visual. Además, incluye resistencia total al agua y al polvo (IP67) y estabilizador óptico (OIS) para evitar fotos movidas.</p>
+                      </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+                      <div class="rounded-lg bg-violet-400/10 border border-violet-400/25 p-3">
+                        <p class="font-semibold text-violet-300 mb-1">Pros</p>
+                        <ul class="list-disc pl-4 space-y-1 text-violet-100/90">
+                          <li>Modo Fácil nativo de Samsung (simplifica la pantalla y agranda controles).</li>
+                          <li>Pantalla Super AMOLED de muy alto contraste y excelente visibilidad en la calle.</li>
+                          <li>Mayor potencia (6 GB de RAM), 6 años de actualizaciones y resistencia IP67.</li>
+                        </ul>
+                      </div>
+                      <div class="rounded-lg bg-fuchsia-400/10 border border-fuchsia-400/25 p-3">
+                        <p class="font-semibold text-fuchsia-300 mb-1">Contras</p>
+                        <ul class="list-disc pl-4 space-y-1 text-fuchsia-100/90">
+                          <li>Su precio roza el límite máximo de 300 € según la tienda.</li>
+                          <li>No incluye adaptador de corriente en la caja (solo cable USB-C).</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="rounded-xl bg-slate-800/90 border border-slate-700 p-4 space-y-4">
+                    <div class="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
+                      <div class="w-28 h-36 shrink-0 rounded-xl phone-frame p-2 flex items-center justify-center shadow">
+                        <img src="https://fdn2.gsmarena.com/vv/bigpic/motorola-moto-g57-power.jpg" alt="Motorola Moto G57 5G" loading="lazy" onerror="handleImgFallback(this, 'Moto G57 5G', '6,72 LCD 120Hz')" class="max-h-full max-w-full object-contain">
+                      </div>
+                      <div class="space-y-1.5">
+                        <h5 class="text-base font-bold text-slate-50">2. Motorola Moto G57 5G</h5>
+                        <p>Es la opción ideal si se busca la máxima sencillez de software y el sonido más potente. Motorola utiliza una versión de Android muy limpia, libre de notificaciones publicitarias y aplicaciones duplicadas. Su pantalla alcanza los 1.050 nits de brillo máximo e incorpora Water Touch para responder bien incluso con dedos húmedos.</p>
+                      </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+                      <div class="rounded-lg bg-violet-400/10 border border-violet-400/25 p-3">
+                        <p class="font-semibold text-violet-300 mb-1">Pros</p>
+                        <ul class="list-disc pl-4 space-y-1 text-violet-100/90">
+                          <li>Interfaz muy limpia, intuitiva y sin publicidad integrada.</li>
+                          <li>Altavoces estéreo de volumen alto y claro para videollamadas y tonos.</li>
+                          <li>256 GB de almacenamiento de serie, batería de 5.200 mAh y protección IP64.</li>
+                        </ul>
+                      </div>
+                      <div class="rounded-lg bg-fuchsia-400/10 border border-fuchsia-400/25 p-3">
+                        <p class="font-semibold text-fuchsia-300 mb-1">Contras</p>
+                        <ul class="list-disc pl-4 space-y-1 text-fuchsia-100/90">
+                          <li>No tiene un «Modo Fácil» tan radical como Samsung (se configura ampliando fuente e iconos).</li>
+                          <li>La cámara principal no cuenta con estabilizador óptico (OIS).</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="rounded-xl bg-slate-800/90 border border-slate-700 p-4 space-y-4">
+                    <div class="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
+                      <div class="w-28 h-36 shrink-0 rounded-xl phone-frame p-2 flex items-center justify-center shadow">
+                        <img src="https://fdn2.gsmarena.com/vv/bigpic/samsung-galaxy-a17.jpg" alt="Samsung Galaxy A17 5G" loading="lazy" onerror="handleImgFallback(this, 'Galaxy A17 5G', '6,7 AMOLED 90Hz')" class="max-h-full max-w-full object-contain">
+                      </div>
+                      <div class="space-y-1.5">
+                        <h5 class="text-base font-bold text-slate-50">3. Samsung Galaxy A17 5G</h5>
+                        <p>Representa la alternativa más económica sin renunciar a las ventajas clave para una persona mayor. Comparte con el Galaxy A26 la pantalla Super AMOLED de 6,7 pulgadas, el Modo Fácil y la cámara de 50 MP con estabilizador óptico (OIS), recortando ligeramente en potencia y brillo máximo para ahorrar entre 50 € y 70 €.</p>
+                      </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+                      <div class="rounded-lg bg-violet-400/10 border border-violet-400/25 p-3">
+                        <p class="font-semibold text-violet-300 mb-1">Pros</p>
+                        <ul class="list-disc pl-4 space-y-1 text-violet-100/90">
+                          <li>Excelente relación calidad-precio (entre 202 € y 239 €).</li>
+                          <li>Modo Fácil de Samsung y lectura muy nítida con panel AMOLED.</li>
+                          <li>Cámara principal con OIS y buena frontal de 13 MP para videollamadas.</li>
+                        </ul>
+                      </div>
+                      <div class="rounded-lg bg-fuchsia-400/10 border border-fuchsia-400/25 p-3">
+                        <p class="font-semibold text-fuchsia-300 mb-1">Contras</p>
+                        <ul class="list-disc pl-4 space-y-1 text-fuchsia-100/90">
+                          <li>Altavoz mono (suena algo menos envolvente que el Motorola).</li>
+                          <li>La versión básica tiene 4 GB de RAM, menos holgada a largo plazo.</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="rounded-xl bg-cyan-400/10 border border-cyan-400/30 p-4 sm:p-5 text-sm leading-relaxed text-cyan-100 space-y-3">
+                <h4 class="text-sm font-bold text-cyan-300">Sección 3 · Veredicto final y configuración inicial</h4>
+                <p>
+                  Si el presupuesto permite acercarse a los 260 €–299 €, la primera recomendación es el <strong class="text-slate-50">Samsung Galaxy A26 5G</strong>. Para una persona de 76 años con vista cansada y poca experiencia digital, combinar pantalla Super AMOLED de alto contraste, <strong class="text-slate-50">Modo Fácil</strong> integrado y cámara con estabilizador marca una diferencia real en el día a día. Si se prefiere ahorrar unos 60 € manteniendo esa experiencia, la alternativa lógica es el <strong class="text-slate-50">Samsung Galaxy A17 5G</strong>.
+                </p>
+                <div class="rounded-lg bg-slate-800/90 border border-cyan-400/25 p-3.5 space-y-1.5">
+                  <p class="font-semibold text-cyan-300 text-xs uppercase tracking-wide">Configuración inicial recomendada (5 minutos antes de entregarlo)</p>
+                  <ol class="list-decimal pl-5 space-y-1 text-slate-300">
+                    <li>Activa el <strong class="text-slate-50">Modo Fácil</strong> (Ajustes &gt; Pantalla &gt; Modo Fácil) o sube el tamaño de fuente casi al máximo.</li>
+                    <li>Limpia la pantalla de inicio: deja únicamente 4 iconos grandes (Teléfono, WhatsApp, Cámara y Noticias) y añade un widget con foto de los familiares cercanos.</li>
+                    <li>Configura la huella dactilar en el botón lateral para desbloquear sin recordar códigos PIN.</li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="chatgpt" class="scroll-mt-16 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-violet-300">Asistente 2 · ChatGPT</p>
+            <h2 class="text-2xl font-bold text-slate-50 mt-0.5">4. Segundo asistente en la nube (ChatGPT)</h2>
+          </div>
+          <a href="#text-prompt-3c" class="inline-flex items-center gap-1.5 rounded-full bg-violet-400/15 px-3 py-1 text-xs font-semibold text-violet-300 border border-violet-400/30 hover:bg-violet-400/25 transition">
+            <span class="h-1.5 w-1.5 rounded-full bg-violet-400"></span>
+            Mismo meta-prompt (3.C) ↑
+          </a>
+        </div>
+
+        <article class="rounded-xl border border-slate-700 bg-slate-900/95 overflow-hidden shadow-lg">
+          <div class="flex items-center justify-between px-5 py-3 bg-violet-950/50 border-b border-violet-400/20">
+            <span class="inline-flex items-center gap-2 text-xs font-semibold text-violet-300">
+              <span class="h-2 w-2 rounded-full bg-violet-400"></span>
+              Ejecución 4 · ChatGPT
+            </span>
+            <span class="text-xs text-slate-400">Respuesta completa</span>
+          </div>
+
+          <div class="p-4 sm:p-5 space-y-6 text-sm leading-relaxed text-slate-300">
+            <p>Para este perfil priorizaría cuatro cosas: pantalla grande y muy luminosa, sonido potente, autonomía suficiente y un Android que no obligue a navegar por menús complicados. He seleccionado tres modelos que cumplen los requisitos físicos y económicos. Mi preferencia inicial sería Motorola, porque combina una experiencia Android relativamente limpia con buenas pantallas y altavoces estéreo.</p>
+
+            <div class="space-y-2.5">
+              <h4 class="text-sm font-bold text-slate-50">Sección 1 · Tabla comparativa</h4>
+              <div class="overflow-x-auto rounded-lg border border-slate-700">
+                <table class="min-w-full divide-y divide-stone-300 text-sm text-left">
+                  <thead class="bg-slate-800/90 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                    <tr>
+                      <th class="px-3.5 py-3">Modelo</th>
+                      <th class="px-3.5 py-3">Precio aprox. y tiendas</th>
+                      <th class="px-3.5 py-3">Pantalla y brillo</th>
+                      <th class="px-3.5 py-3">Batería</th>
+                      <th class="px-3.5 py-3">Cámara principal</th>
+                      <th class="px-3.5 py-3">Peso</th>
+                      <th class="px-3.5 py-3">Punto fuerte en accesibilidad</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-stone-300 bg-white/80 text-slate-300">
+                    <tr>
+                      <td class="px-3.5 py-3 font-semibold text-slate-50">Motorola Moto G77 5G (8/256 GB)</td>
+                      <td class="px-3.5 py-3">239 € – 270 €<br><span class="text-xs text-slate-400">MediaMarkt, Powerplanet y El Corte Inglés</span></td>
+                      <td class="px-3.5 py-3">6,78" AMOLED, hasta 5.000 nits de pico</td>
+                      <td class="px-3.5 py-3">5.200 mAh</td>
+                      <td class="px-3.5 py-3">108 MP</td>
+                      <td class="px-3.5 py-3">182 g</td>
+                      <td class="px-3.5 py-3">Android 16, interfaz My UX sencilla y altavoces estéreo</td>
+                    </tr>
+                    <tr>
+                      <td class="px-3.5 py-3 font-semibold text-slate-50">Motorola Moto G86 5G (8/256 GB)</td>
+                      <td class="px-3.5 py-3">289,99 €<br><span class="text-xs text-slate-400">Powerplanet; también PcComponentes</span></td>
+                      <td class="px-3.5 py-3">6,67" pOLED, hasta 4.500 nits HDR</td>
+                      <td class="px-3.5 py-3">5.200 mAh</td>
+                      <td class="px-3.5 py-3">50 MP Sony con OIS</td>
+                      <td class="px-3.5 py-3">185 g</td>
+                      <td class="px-3.5 py-3">Android 15, interfaz poco recargada y Dolby Atmos</td>
+                    </tr>
+                    <tr>
+                      <td class="px-3.5 py-3 font-semibold text-slate-50">POCO M7 Pro 5G (8/256 GB)</td>
+                      <td class="px-3.5 py-3">219,90 €<br><span class="text-xs text-slate-400">KiboTEK</span></td>
+                      <td class="px-3.5 py-3">6,67" AMOLED, hasta 2.100 nits de pico</td>
+                      <td class="px-3.5 py-3">5.110 mAh</td>
+                      <td class="px-3.5 py-3">50 MP Sony con OIS</td>
+                      <td class="px-3.5 py-3">190 g</td>
+                      <td class="px-3.5 py-3">Altavoces estéreo Dolby Atmos y modo de lectura</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="text-xs text-slate-400">
+                Las cifras de 5.000 y 4.500 nits corresponden a máximos de pico anunciados por los fabricantes en HDR, no al brillo permanente de lectura en toda la pantalla.
+              </p>
+            </div>
+
+            <div class="space-y-3">
+              <h4 class="text-sm font-bold text-slate-50">Sección 2 · Análisis individual de los modelos (Pros y Contras)</h4>
+              <div class="grid grid-cols-1 gap-4">
+                <div class="rounded-xl bg-slate-800/90 border border-slate-700 p-4 space-y-4">
+                  <div class="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
+                    <div class="w-28 h-36 shrink-0 rounded-xl phone-frame p-2 flex items-center justify-center shadow">
+                      <img src="https://fdn2.gsmarena.com/vv/bigpic/motorola-moto-g77-power.jpg" alt="Motorola Moto G77 5G" loading="lazy" onerror="handleImgFallback(this, 'Moto G77 5G', '6,78 AMOLED')" class="max-h-full max-w-full object-contain">
+                    </div>
+                    <div class="space-y-1.5">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <h5 class="text-base font-bold text-slate-50">1. Motorola Moto G77 5G</h5>
+                        <span class="rounded-full bg-violet-400/20 px-2.5 py-0.5 text-xs font-semibold text-violet-300 border border-violet-400/30">Primera opción · ~239–270 €</span>
+                      </div>
+                      <p>Es el modelo que mejor equilibra las necesidades de esta persona. Su pantalla AMOLED de 6,78 pulgadas es muy cómoda para leer noticias, consultar WhatsApp y hacer videollamadas. Incorpora altavoces estéreo con Dolby Atmos, batería de 5.200 mAh, 8 GB/256 GB, Android 16 y cámara principal de 108 MP en solo 182 g.</p>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+                    <div class="rounded-lg bg-violet-400/10 border border-violet-400/25 p-3">
+                      <p class="font-semibold text-violet-300 mb-1">Pros</p>
+                      <ul class="list-disc pl-4 space-y-1 text-violet-100/90">
+                        <li>Pantalla muy grande (6,78") con gran resolución y brillo de pico elevado.</li>
+                        <li>Altavoces estéreo con sonido mejorado y batería de 5.200 mAh.</li>
+                        <li>Android 16 con experiencia relativamente limpia y peso muy contenido (182 g).</li>
+                      </ul>
+                    </div>
+                    <div class="rounded-lg bg-fuchsia-400/10 border border-fuchsia-400/25 p-3">
+                      <p class="font-semibold text-fuchsia-300 mb-1">Contras</p>
+                      <ul class="list-disc pl-4 space-y-1 text-fuchsia-100/90">
+                        <li>No incorpora un modo sencillo para mayores tan específico como Samsung.</li>
+                        <li>La cámara tiene muchas opciones que conviene simplificar y carece de carga inalámbrica.</li>
+                        <li>El brillo de pico anunciado no equivale al brillo constante.</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="rounded-xl bg-slate-800/90 border border-slate-700 p-4 space-y-4">
+                  <div class="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
+                    <div class="w-28 h-36 shrink-0 rounded-xl phone-frame p-2 flex items-center justify-center shadow">
+                      <img src="https://fdn2.gsmarena.com/vv/bigpic/motorola-moto-g86.jpg" alt="Motorola Moto G86 5G" loading="lazy" onerror="handleImgFallback(this, 'Moto G86 5G', '6,67 pOLED')" class="max-h-full max-w-full object-contain">
+                    </div>
+                    <div class="space-y-1.5">
+                      <h5 class="text-base font-bold text-slate-50">2. Motorola Moto G86 5G <span class="text-xs font-normal text-slate-400">· 289,99 €</span></h5>
+                      <p>Alternativa muy interesante si se quiere aprovechar casi todo el presupuesto. Su panel pOLED de 6,67 pulgadas ofrece gran resolución y hasta 4.500 nits HDR. Suma cámara Sony de 50 MP con estabilización óptica (OIS), altavoces estéreo Dolby Atmos, 8 GB/256 GB, protección IP68/IP69 y 185 g.</p>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+                    <div class="rounded-lg bg-violet-400/10 border border-violet-400/25 p-3">
+                      <p class="font-semibold text-violet-300 mb-1">Pros</p>
+                      <ul class="list-disc pl-4 space-y-1 text-violet-100/90">
+                        <li>Pantalla pOLED de excelente calidad y alto brillo HDR.</li>
+                        <li>Cámara Sony de 50 MP con estabilización óptica (OIS).</li>
+                        <li>Batería de 5.200 mAh, Dolby Atmos, protección IP68/IP69 y 185 g.</li>
+                      </ul>
+                    </div>
+                    <div class="rounded-lg bg-fuchsia-400/10 border border-fuchsia-400/25 p-3">
+                      <p class="font-semibold text-fuchsia-300 mb-1">Contras</p>
+                      <ul class="list-disc pl-4 space-y-1 text-fuchsia-100/90">
+                        <li>Es el más caro de los tres y su pantalla es algo menor que la del G77.</li>
+                        <li>Sin modo específico para mayores; requiere simplificación inicial.</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="rounded-xl bg-slate-800/90 border border-slate-700 p-4 space-y-4">
+                  <div class="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
+                    <div class="w-28 h-36 shrink-0 rounded-xl phone-frame p-2 flex items-center justify-center shadow">
+                      <img src="https://fdn2.gsmarena.com/vv/bigpic/xiaomi-poco-m7-pro-5g-.jpg" alt="POCO M7 Pro 5G" loading="lazy" onerror="handleImgFallback(this, 'POCO M7 Pro 5G', '6,67 AMOLED')" class="max-h-full max-w-full object-contain">
+                    </div>
+                    <div class="space-y-1.5">
+                      <h5 class="text-base font-bold text-slate-50">3. POCO M7 Pro 5G <span class="text-xs font-normal text-slate-400">· ~219,90 €</span></h5>
+                      <p>Es el más económico y muy completo sobre el papel. Cuenta con pantalla AMOLED de 6,67 pulgadas (2.100 nits de pico y 1.200 nits en modo alto brillo), batería de 5.110 mAh, altavoces estéreo Dolby Atmos con aumento de volumen y cámara Sony de 50 MP con OIS en 190 g.</p>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+                    <div class="rounded-lg bg-violet-400/10 border border-violet-400/25 p-3">
+                      <p class="font-semibold text-violet-300 mb-1">Pros</p>
+                      <ul class="list-disc pl-4 space-y-1 text-violet-100/90">
+                        <li>Precio muy por debajo de 300 € (8/256 GB).</li>
+                        <li>Pantalla AMOLED de buena calidad y cámara con OIS.</li>
+                        <li>Altavoces estéreo Dolby Atmos con aumento de volumen y 5.110 mAh.</li>
+                      </ul>
+                    </div>
+                    <div class="rounded-lg bg-fuchsia-400/10 border border-fuchsia-400/25 p-3">
+                      <p class="font-semibold text-fuchsia-300 mb-1">Contras</p>
+                      <ul class="list-disc pl-4 space-y-1 text-fuchsia-100/90">
+                        <li>HyperOS trae más aplicaciones, notificaciones y recomendaciones que limpiar.</li>
+                        <li>Brillo máximo inferior al de los dos Motorola y sin modo senior específico.</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-violet-400/10 border border-violet-400/30 p-4 sm:p-5 text-sm leading-relaxed text-violet-100 space-y-3">
+              <h4 class="text-sm font-bold text-violet-300">Sección 3 · Veredicto final y configuración recomendada</h4>
+              <p>
+                La primera elección de ChatGPT es el <strong class="text-slate-50">Motorola Moto G77 5G (8/256 GB, ~239–270 €)</strong> porque para una persona de 76 años con poca soltura digital prioriza la comodidad diaria: pantalla grande de 6,78", altavoces estéreo, 5.200 mAh, Android 16 relativamente limpio y solo 182 g. El <strong class="text-slate-50">Moto G86</strong> quedaría en segundo lugar (mejor fotografía/pantalla con OIS) y el <strong class="text-slate-50">POCO M7 Pro</strong> como opción de ahorro, penalizado por un software más recargado.
+              </p>
+
+              <div class="rounded-lg bg-slate-800/90 border border-violet-400/25 p-3.5 space-y-2">
+                <p class="font-semibold text-violet-300 text-xs uppercase tracking-wide">Guía de configuración inicial (20–30 minutos antes de entregarlo)</p>
+                <ol class="list-decimal pl-5 space-y-1 text-slate-300 text-xs sm:text-sm">
+                  <li>Aumentar el tamaño de letra y de los elementos/iconos de pantalla al máximo cómodo.</li>
+                  <li>Activar el brillo automático y calibrarlo para buena lectura en exteriores.</li>
+                  <li>Configurar una pantalla de inicio con iconos grandes y colocar WhatsApp en primera línea.</li>
+                  <li>Crear accesos directos con foto a los 4–6 contactos familiares más importantes.</li>
+                  <li>Subir al máximo el volumen del timbre y las llamadas, y activar huella o desbloqueo facial.</li>
+                  <li>Eliminar apps y notificaciones innecesarias, y configurar el botón y contactos de emergencia.</li>
+                </ol>
+                <p class="text-xs text-slate-400 pt-1">
+                  <strong class="text-slate-200">Consejo adicional:</strong> realizar una prueba real de llamadas y videollamadas antes de entregarlo, porque los altavoces estéreo no garantizan por sí solos la nitidez del auricular de llamadas.
+                </p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <div class="rounded-xl border border-violet-400/30 bg-violet-400/10 p-4 text-sm text-violet-100 space-y-1.5">
+          <p><strong class="font-semibold text-violet-100">Comparativa frente a Gemini:</strong></p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong class="text-slate-50">Selección distinta sin coincidencia de modelos:</strong> Gemini apostó por el <em>Modo Fácil</em> nativo de Samsung (Galaxy A26 5G y A17 5G) más Moto G57 5G; ChatGPT priorizó pantallas muy luminosas, bajo peso y 8/256 GB con dos Motorola (G77 5G y G86 5G) y el POCO M7 Pro 5G.</li>
+            <li><strong class="text-slate-50">Rigor técnico y guía práctica:</strong> ChatGPT añadió una aclaración valiosa sobre los nits de pico HDR y una guía detallada de configuración y prueba de auricular, pero recurrió a tiendas menos habituales (Powerplanet, KiboTEK) y ningún modelo elegido incluye «Modo Fácil» nativo.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="rubrica" class="scroll-mt-16 space-y-5">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-cyan-300">Evaluación comparativa</p>
+          <h2 class="text-2xl font-bold text-slate-50 mt-0.5">5. Rúbrica de evaluación y gráfico visual</h2>
+        </div>
+
+        <p class="text-sm text-slate-400">
+          Evaluación de las cuatro respuestas según cuatro criterios puntuados de <strong class="text-slate-200">1 a 5</strong>.
+        </p>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-700 bg-slate-900/95 shadow-lg">
+          <table class="min-w-full divide-y divide-stone-300 text-sm">
+            <thead class="bg-slate-800/90 text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <tr>
+                <th class="px-4 py-3.5 text-left min-w-[230px]">Criterio de evaluación</th>
+                <th class="px-3 py-3.5 text-center">Prompt débil<br><span class="font-normal normal-case text-slate-400">(Gemini)</span></th>
+                <th class="px-3 py-3.5 text-center">Estructurado R-T-F<br><span class="font-normal normal-case text-slate-400">(Gemini)</span></th>
+                <th class="px-3 py-3.5 text-center">Meta-prompt<br><span class="font-normal normal-case text-slate-400">(Gemini)</span></th>
+                <th class="px-3 py-3.5 text-center bg-violet-400/10 text-violet-300">Meta-prompt<br><span class="font-normal normal-case text-violet-300">(ChatGPT)</span></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-300">
+              <tr>
+                <td class="px-4 py-3.5">
+                  <p class="font-semibold text-slate-50">1. Adaptación al perfil</p>
+                  <p class="text-xs text-slate-400">Prioriza vista cansada, facilidad de uso, sonido y batería</p>
+                </td>
+                <td class="px-3 py-3.5 text-center font-semibold text-slate-200">2</td>
+                <td class="px-3 py-3.5 text-center font-semibold text-slate-200">4</td>
+                <td class="px-3 py-3.5 text-center font-semibold text-slate-200">5</td>
+                <td class="px-3 py-3.5 text-center font-semibold text-violet-100 bg-violet-400/5">4</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3.5">
+                  <p class="font-semibold text-slate-50">2. Cumplimiento de restricciones</p>
+                  <p class="text-xs text-slate-400">&lt; 300 €, pantalla ≥ 6,5", nuevos y en tiendas habituales de España</p>
+                </td>
+                <td class="px-3 py-3.5 text-center font-semibold text-slate-200">2</td>
+                <td class="px-3 py-3.5 text-center font-semibold text-slate-200">5</td>
+                <td class="px-3 py-3.5 text-center font-semibold text-slate-200">5</td>
+                <td class="px-3 py-3.5 text-center font-semibold text-violet-100 bg-violet-400/5">4</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3.5">
+                  <p class="font-semibold text-slate-50">3. Formato y claridad</p>
+                  <p class="text-xs text-slate-400">Tabla comparativa ordenada, análisis breve con pros/contras y veredicto</p>
+                </td>
+                <td class="px-3 py-3.5 text-center font-semibold text-slate-200">3</td>
+                <td class="px-3 py-3.5 text-center font-semibold text-slate-200">5</td>
+                <td class="px-3 py-3.5 text-center font-semibold text-slate-200">5</td>
+                <td class="px-3 py-3.5 text-center font-semibold text-violet-100 bg-violet-400/5">5</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3.5">
+                  <p class="font-semibold text-slate-50">4. Fiabilidad y matices de datos</p>
+                  <p class="text-xs text-slate-400">Especificaciones exactas, matices técnicos y precios realistas</p>
+                </td>
+                <td class="px-3 py-3.5 text-center font-semibold text-slate-200">3</td>
+                <td class="px-3 py-3.5 text-center font-semibold text-slate-200">4</td>
+                <td class="px-3 py-3.5 text-center font-semibold text-slate-200">4</td>
+                <td class="px-3 py-3.5 text-center font-semibold text-violet-100 bg-violet-400/5">5</td>
+              </tr>
+            </tbody>
+            <tfoot class="bg-slate-950 text-slate-50 font-bold text-sm">
+              <tr>
+                <td class="px-4 py-3.5">TOTAL (sobre 20)</td>
+                <td class="px-3 py-3.5 text-center">10 / 20</td>
+                <td class="px-3 py-3.5 text-center">18 / 20</td>
+                <td class="px-3 py-3.5 text-center text-cyan-300">19 / 20</td>
+                <td class="px-3 py-3.5 text-center bg-violet-500/30 text-violet-100">18 / 20</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="rounded-xl border border-slate-700 bg-slate-900/95 p-5 shadow-lg space-y-4">
+          <h3 class="text-sm font-bold text-slate-50">Progresión visual de puntuaciones (sobre 20)</h3>
+          <div class="space-y-4">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs sm:text-sm">
+                <span class="font-medium text-slate-300">1. Prompt débil (Gemini)</span>
+                <span class="font-bold text-slate-50">10 / 20 (50%)</span>
+              </div>
+              <div class="h-3.5 w-full rounded-full bg-slate-700 overflow-hidden">
+                <div class="h-full rounded-full bg-slate-500" style="width: 50%"></div>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs sm:text-sm">
+                <span class="font-medium text-slate-300">2. Estructurado R-T-F (Gemini)</span>
+                <span class="font-bold text-slate-50">18 / 20 (90%)</span>
+              </div>
+              <div class="h-3.5 w-full rounded-full bg-slate-700 overflow-hidden">
+                <div class="h-full rounded-full bg-sky-500" style="width: 90%"></div>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs sm:text-sm">
+                <span class="font-medium text-slate-300">3. Meta-prompt (Gemini)</span>
+                <span class="font-bold text-cyan-300">19 / 20 (95%)</span>
+              </div>
+              <div class="h-3.5 w-full rounded-full bg-slate-700 overflow-hidden">
+                <div class="h-full rounded-full bg-sky-500" style="width: 95%"></div>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs sm:text-sm">
+                <span class="font-medium text-slate-300">4. Meta-prompt (ChatGPT)</span>
+                <span class="font-bold text-violet-300">18 / 20 (90%)</span>
+              </div>
+              <div class="h-3.5 w-full rounded-full bg-slate-700 overflow-hidden">
+                <div class="h-full rounded-full bg-violet-500" style="width: 90%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="verificacion" class="scroll-mt-16 space-y-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-cyan-300">Control de alucinaciones</p>
+          <h2 class="text-2xl font-bold text-slate-50 mt-0.5">6. Verificación de 3 afirmaciones en fuentes oficiales</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <article class="rounded-xl border border-slate-700 bg-slate-900/95 p-5 shadow-lg space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-slate-50">1. Samsung Galaxy A17 5G</h3>
+              <span class="inline-flex items-center rounded-full bg-violet-400/15 px-2.5 py-0.5 text-[11px] font-bold text-violet-300 border border-violet-400/30">CORRECTO</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300"><strong class="text-slate-50">Afirmación de la IA:</strong> «Pantalla Super AMOLED de 6,7" (90 Hz), batería de 5.000 mAh, cámara principal de 50 MP con OIS, frontal de 13 MP y peso de 192 g.»</p>
+            <p class="text-xs sm:text-sm text-slate-400"><strong class="text-slate-200">Comprobación:</strong> Todos los datos coinciden con la ficha oficial de Samsung España (referencia SM-A176BZKAEUB para 128 GB; peso de 192 g verificado en la serie A17 5G).</p>
+            <div class="pt-1 flex flex-col gap-1.5 text-xs font-semibold">
+              <a href="https://www.samsung.com/es/business/smartphones/galaxy-a/galaxy-a17-5g-black-128gb-sm-a176bzkaeub/" target="_blank" rel="noopener noreferrer" class="text-cyan-300 hover:text-cyan-300 underline">Samsung España · Galaxy A17 5G 128 GB ↗</a>
+              <a href="https://www.samsung.com/es/business/smartphones/galaxy-a/galaxy-a17-5g-black-256gb-sm-a176bzkdeub/" target="_blank" rel="noopener noreferrer" class="text-cyan-300 hover:text-cyan-300 underline">Samsung España · Ficha 256 GB ↗</a>
+            </div>
+          </article>
+
+          <article class="rounded-xl border border-slate-700 bg-slate-900/95 p-5 shadow-lg space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-slate-50">2. Samsung Galaxy A26 5G</h3>
+              <span class="inline-flex items-center rounded-full bg-violet-400/15 px-2.5 py-0.5 text-[11px] font-bold text-violet-300 border border-violet-400/30">CORRECTO</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300"><strong class="text-slate-50">Afirmación de la IA:</strong> «Pantalla Super AMOLED FHD+ de 6,7" (120 Hz), batería de 5.000 mAh, cámara de 50 MP con OIS, frontal de 13 MP, IP67, 200 g y 6 años de actualizaciones.»</p>
+            <p class="text-xs sm:text-sm text-slate-400"><strong class="text-slate-200">Comprobación:</strong> Confirmado en la ficha técnica basada en GSMArena (SM-A266B): 6,7" Super AMOLED 120 Hz (1080×2340), 5.000 mAh, 50 MP OIS + 13 MP frontal, IP67, 200 g y hasta 6 actualizaciones mayores de Android.</p>
+            <div class="pt-1 flex flex-col gap-1.5 text-xs font-semibold">
+              <a href="https://szklodo.pl/en/model/samsung-galaxy-a26/" target="_blank" rel="noopener noreferrer" class="text-cyan-300 hover:text-cyan-300 underline">Ficha técnica Samsung Galaxy A26 (GSMArena) ↗</a>
+            </div>
+          </article>
+
+          <article class="rounded-xl border border-slate-700 bg-slate-900/95 p-5 shadow-lg space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-slate-50">3. SPC Fortune 2 Max y SPC Stella 3</h3>
+              <span class="inline-flex items-center rounded-full bg-violet-400/15 px-2.5 py-0.5 text-[11px] font-bold text-violet-300 border border-violet-400/30">CORRECTO</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300"><strong class="text-slate-50">Afirmación de la IA:</strong> «SPC Fortune 2 Max con timbre de 104 dB, SOS y base de carga; SPC Stella 3 de tapa, 103 dB, compatible con audífonos, SOS y base de carga.»</p>
+            <p class="text-xs sm:text-sm text-slate-400"><strong class="text-slate-200">Comprobación:</strong> Todas las especificaciones coinciden con las fichas oficiales de SPC España (pantallas de 2,4" y 2,8", confirmando que no cumplen el mínimo de 6,5"). Precios oficiales: 49,90 € y 59,90 €.</p>
+            <div class="pt-1 flex flex-col gap-1.5 text-xs font-semibold">
+              <a href="https://www.spc.es/products/spc-fortune-2-max" target="_blank" rel="noopener noreferrer" class="text-cyan-300 hover:text-cyan-300 underline">SPC España · SPC Fortune 2 Max ↗</a>
+              <a href="https://www.spc.es/products/spc-stella-3" target="_blank" rel="noopener noreferrer" class="text-cyan-300 hover:text-cyan-300 underline">SPC España · SPC Stella 3 ↗</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="precios" class="scroll-mt-16 space-y-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-cyan-300">Comprobación específica · Grupo 5</p>
+          <h2 class="text-2xl font-bold text-slate-50 mt-0.5">7. Precios actuales en 2 tiendas reales</h2>
+          <p class="mt-1 text-sm text-slate-400">Contraste de los tres modelos del <strong class="text-slate-200">meta-prompt de Gemini</strong> en PcComponentes y MediaMarkt.</p>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-700 bg-slate-900/95 shadow-lg">
+          <table class="min-w-full divide-y divide-stone-300 text-sm text-left">
+            <thead class="bg-slate-800/90 text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <tr>
+                <th class="px-4 py-3.5">Modelo (versión exacta)</th>
+                <th class="px-4 py-3.5">Precio estimado IA</th>
+                <th class="px-4 py-3.5">Tienda 1: PcComponentes</th>
+                <th class="px-4 py-3.5">Tienda 2: MediaMarkt</th>
+                <th class="px-4 py-3.5">¿Cumple &lt; 300 € y nuevo?</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-300 text-slate-300">
+              <tr>
+                <td class="px-4 py-4">
+                  <p class="font-bold text-slate-50">Samsung Galaxy A26 5G</p>
+                  <p class="text-xs text-slate-400">6 GB / 128 GB</p>
+                </td>
+                <td class="px-4 py-4">~262 € – 299 €</td>
+                <td class="px-4 py-4">
+                  <p class="font-semibold text-slate-100">262 € – 299 €</p>
+                  <p class="text-xs text-slate-400 mt-0.5">Nuevo y libre · Catálogo España</p>
+                </td>
+                <td class="px-4 py-4">
+                  <p class="font-semibold text-slate-100">262 € – 299 €</p>
+                  <p class="text-xs text-slate-400 mt-0.5">Nuevo y libre · Catálogo España</p>
+                </td>
+                <td class="px-4 py-4">
+                  <span class="inline-flex rounded-full bg-violet-400/15 px-2.5 py-0.5 text-xs font-bold text-violet-300 border border-violet-400/30">Sí (&lt; 300 €)</span>
+                </td>
+              </tr>
+              <tr>
+                <td class="px-4 py-4">
+                  <p class="font-bold text-slate-50">Motorola Moto G57 5G</p>
+                  <p class="text-xs text-slate-400">8 GB / 256 GB</p>
+                </td>
+                <td class="px-4 py-4">~225 € – 266 €</td>
+                <td class="px-4 py-4">
+                  <p class="font-semibold text-slate-100">225 € – 266 €</p>
+                  <p class="text-xs text-slate-400 mt-0.5">Nuevo y libre · Catálogo España</p>
+                </td>
+                <td class="px-4 py-4">
+                  <p class="font-semibold text-slate-100">225 € – 266 €</p>
+                  <p class="text-xs text-slate-400 mt-0.5">Nuevo y libre · Catálogo España</p>
+                </td>
+                <td class="px-4 py-4">
+                  <span class="inline-flex rounded-full bg-violet-400/15 px-2.5 py-0.5 text-xs font-bold text-violet-300 border border-violet-400/30">Sí (&lt; 300 €)</span>
+                </td>
+              </tr>
+              <tr>
+                <td class="px-4 py-4">
+                  <p class="font-bold text-slate-50">Samsung Galaxy A17 5G</p>
+                  <p class="text-xs text-slate-400">4 GB / 128 GB, Negro</p>
+                </td>
+                <td class="px-4 py-4">~202 € – 239 €</td>
+                <td class="px-4 py-4">
+                  <a href="https://www.pccomponentes.com/samsung-galaxy-a17-5g-4gb-128gb-67-negro" target="_blank" rel="noopener noreferrer" class="font-bold text-cyan-300 hover:text-cyan-300 underline">217,23 €</a>
+                  <p class="text-xs text-slate-400 mt-0.5">Vendido por PcComponentes · Envío gratis</p>
+                </td>
+                <td class="px-4 py-4">
+                  <a href="https://www.mediamarkt.es/es/product/_samsung-galaxy-a17-5g-black-movil-android-128-gb-4-gb-ram-67-super-amoled-90-hz-5000-mah-161626355.html" target="_blank" rel="noopener noreferrer" class="font-bold text-cyan-300 hover:text-cyan-300 underline">208,62 €</a>
+                  <p class="text-xs text-slate-400 mt-0.5">Nuevo · Marketplace QK Mobile · Envío gratis</p>
+                </td>
+                <td class="px-4 py-4">
+                  <span class="inline-flex rounded-full bg-violet-400/15 px-2.5 py-0.5 text-xs font-bold text-violet-300 border border-violet-400/30">Sí (en ambas)</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="conclusion" class="scroll-mt-16 space-y-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-cyan-300">Síntesis final</p>
+          <h2 class="text-2xl font-bold text-slate-50 mt-0.5">8. Conclusión</h2>
+        </div>
+
+        <div class="rounded-xl border border-slate-700 bg-slate-900/95 p-5 sm:p-6 shadow-lg">
+          <p class="text-sm leading-relaxed text-slate-200">Al analizar nuestra rúbrica, el mayor salto de calidad ocurre al pasar del prompt débil al estructurado R-T-F en Gemini, subiendo de 10 a 18 puntos sobre 20. Sin restricciones, el asistente propuso dos móviles de teclas menores de 6,5 pulgadas sin WhatsApp. El meta-prompt elevó la nota a 19 sobre 20 al añadir preguntas previas, brillo en exteriores, pros y contras y un veredicto justificado (Samsung Galaxy A26 5G, Moto G57 5G y Galaxy A17 5G). Con el mismo prompt, ChatGPT obtuvo 18 sobre 20: destacó por matizar los nits de pico y detallar diez pasos de configuración, aunque recomendó modelos sin «Modo Fácil» nativo y tiendas menos habituales. Concretar requisitos transforma la respuesta, pero siempre hay que verificar precios y especificaciones reales.</p>
+        </div>
+      </section>
+
+      <footer class="pt-5 border-t border-slate-700 text-xs text-slate-400 flex flex-wrap items-center justify-between gap-2">
+        <p>Práctica 13 · El laboratorio de prompts · Grupo 5 · Curso «IA de cero a modelo propio»</p>
+        <p>14 de diciembre de 2026</p>
+      </footer>
+
+    </div>
+  </main>
+
+</body>
+</html>
